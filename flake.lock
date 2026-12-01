@@ -41,11 +41,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794963576,
-        "narHash": "sha256-+CPrP74GDJ63f7bgEFC9Av4hbxc7K9WUNv1ZVRifRe8=",
+        "lastModified": 1796066311,
+        "narHash": "sha256-eJpMNE/0ncEv/deNrr8wxhF4E/LZqHeDFDOkumUoR8c=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2b13c9cb3aa20653e6f8ee0b7f8331a53ea9b0a9",
+        "rev": "84b10ba48b25ae0e8a87867684e5f025f550db58",
         "type": "github"
       },
       "original": {
@@ -84,11 +84,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794760362,
-        "narHash": "sha256-afrJ7lRBOKdkTv3IAOmGx13O8EGEMNBdh+qIfbK75N8=",
+        "lastModified": 1795313300,
+        "narHash": "sha256-xNg364q1QI5Pr2uEf5dhpQHSJzM7RvxWMrgL7TrNs98=",
         "owner": "yukkku",
         "repo": "mypass",
-        "rev": "8dc1dace56103e57b210605ab616ca177f41b94c",
+        "rev": "ea26fe7c2b706c11a8b91849b3e124573cb31785",
         "type": "github"
       },
       "original": {
@@ -105,11 +105,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795170253,
-        "narHash": "sha256-Otyckslre6ul1/p0bUCpnY/AYU07FXtKQQ0WMDlOA8A=",
+        "lastModified": 1796040751,
+        "narHash": "sha256-BhiG3K84i6HrgWYomERCNlOEj9h5jYKczsO5881VSxM=",
         "owner": "osipog",
         "repo": "nix-firefox-addons",
-        "rev": "361176267bae976bc5acd31f557d51df10928bbf",
+        "rev": "540d563f638f2b9b5949543e663bccb69680efe5",
         "type": "github"
       },
       "original": {
@@ -141,11 +141,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795085501,
-        "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
+        "lastModified": 1795911899,
+        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
         "type": "github"
       },
       "original": {
@@ -188,11 +188,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794750501,
-        "narHash": "sha256-paro1lAMF4YeViJmIV7EYf5ViJ8wY4vYDaby+UdclVI=",
+        "lastModified": 1795313884,
+        "narHash": "sha256-ZAE36/FPnN/Iqvmy8iQwIK3z0Djm+l83rZejkU+Mb0I=",
         "owner": "yukkku",
         "repo": "yukkku-genicon",
-        "rev": "32d2c46bd9e192ec8aded2e4b1f1296098562b93",
+        "rev": "23e83434d790a2274028acb544e01a8e673e1f22",
         "type": "github"
       },
       "original": {
