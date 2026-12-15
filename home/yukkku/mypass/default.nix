@@ -63,6 +63,11 @@
         "x.com" = {
           len = 128;
         };
+
+        "scratch-1449979206" = {
+          len = 200;
+        };
+
         "smbc_id" = {
           len = 32;
           allow_chars = "!#$&+-./0123456789:=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz|~";
