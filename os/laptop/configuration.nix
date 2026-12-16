@@ -25,6 +25,10 @@
     ]
     ++ lib.optionals config.networking.networkmanager.enable [
       "/etc/NetworkManager/system-connections"
+    ]
+    ++ lib.optionals config.services.tailscale.enable [
+      # ログイン状態 (tailscaled.state) など
+      "/var/lib/tailscale"
     ];
     files = [ "/etc/machine-id" ];
     users.yukkku = {
