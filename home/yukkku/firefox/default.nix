@@ -21,6 +21,7 @@ let
     "https://orteil.dashnet.org"
     "https://qiita.com"
     "https://scratch.mit.edu"
+    "https://tailscale.com"
     "https://typst.app"
     "https://vercel.com"
     "https://www.instagram.com"
