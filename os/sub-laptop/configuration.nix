@@ -7,6 +7,7 @@ _: {
     ../pipewire
     ../network
     ../printer
+    ../tailscale
     ../impermanence
     ../yukkku/full.nix
   ];
