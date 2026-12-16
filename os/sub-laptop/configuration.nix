@@ -12,6 +12,8 @@ _: {
     ../yukkku/full.nix
   ];
 
+  services.openssh.enable = true;
+
   networking.hostName = "yukkku-sub-laptop";
 
   hardware.graphics.enable = true;
