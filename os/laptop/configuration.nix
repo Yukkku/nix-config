@@ -14,6 +14,7 @@
     ../pipewire
     ../network
     ../printer
+    ../tailscale
     ../yukkku/full.nix
   ];
 
