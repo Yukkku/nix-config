@@ -9,6 +9,7 @@ _: {
     ../printer
     ../tailscale
     ../impermanence
+    ../taskript
     ../yukkku/full.nix
   ];
 
