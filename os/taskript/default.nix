@@ -122,19 +122,27 @@ in
     wantedBy = [ "multi-user.target" ];
     wants = [ "tailscaled.service" ];
     after = [ "tailscaled.service" ];
-    path = [ tailscale ];
+    path = [
+      tailscale
+      pkgs.coreutils
+    ];
+    # tailscale は HTTPS 証明書が無効だと有効化されるまで待ち続ける.
+    # oneshot だと nixos-rebuild switch や起動がそれを待って止まるので,
+    # Type=exec にして起動処理を待たせず, 裏で成功するまで再試行する.
     script = ''
       # tailscaled がログイン済みになるまで待つ
-      until tailscale status --peers=false >/dev/null 2>&1; do sleep 2; done
-      tailscale serve --bg --set-path ${mountPath} ${publicDir}
+      until tailscale status --peers=false >/dev/null 2>&1; do sleep 5; done
+      until timeout 60 tailscale serve --bg --set-path ${mountPath} ${publicDir}; do
+        echo "tailscale serve に失敗しました. Tailscale 管理画面で HTTPS Certificates が有効か確認してください. 1 分後に再試行します" >&2
+        sleep 60
+      done
     '';
     preStop = ''
-      tailscale serve --https=443 --set-path ${mountPath} off || true
+      timeout 30 tailscale serve --https=443 --set-path ${mountPath} off || true
     '';
     serviceConfig = {
-      Type = "oneshot";
+      Type = "exec";
       RemainAfterExit = true;
-      TimeoutStartSec = "5min";
     };
   };
 }
