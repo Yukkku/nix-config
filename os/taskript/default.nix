@@ -47,11 +47,8 @@ in
     }
   ];
 
-  # tailscale serve は存在するパスしか受け付けないので先に作っておく
-  systemd.tmpfiles.rules = [ "d ${publicDir} 0750 taskript taskript -" ];
-
   systemd.services.taskript-build = {
-    description = "taskript の予定を取得して calendar.ics をビルドする";
+    description = "Fetch taskript and build calendar.ics";
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
     path = [
@@ -60,6 +57,7 @@ in
       pkgs.bun
       pkgs.coreutils
     ];
+    unitConfig.RequiresMountsFor = [ stateDir ];
     environment = {
       HOME = stateDir;
       GIT_SSH_COMMAND = "ssh -i ${stateDir}/.ssh/id_ed25519 -o IdentitiesOnly=yes";
@@ -71,7 +69,7 @@ in
       if [ ! -f .ssh/id_ed25519 ]; then
         mkdir -p -m 700 .ssh
         ssh-keygen -q -t ed25519 -N "" -C "taskript@${config.networking.hostName}" -f .ssh/id_ed25519
-        echo "deploy key を作りました. 次の公開鍵を GitHub の Yukkku/taskript の Deploy keys に登録してください:"
+        echo "Created a deploy key. Add the following public key to Deploy keys of Yukkku/taskript on GitHub (read-only):"
         cat .ssh/id_ed25519.pub
         exit 1
       fi
@@ -88,6 +86,7 @@ in
       (cd repo && bun src/build.ts schedules/main.ts out/calendar.ics)
 
       # 配信中のファイルを途中の状態で読まれないよう, 置き換えは mv で一度に行う
+      mkdir -p ${publicDir}
       install -m 0644 repo/out/calendar.ics ${publicDir}/.calendar.ics.tmp
       mv -f ${publicDir}/.calendar.ics.tmp ${publicDir}/calendar.ics
     '';
@@ -118,10 +117,11 @@ in
   # tailnet 内にだけ HTTPS で配信する (公開インターネットには出ない).
   # firewall が無効なので nginx 等を 0.0.0.0 で立てると LAN にも見えてしまう. それを避けるため tailscale serve を使う.
   systemd.services.taskript-serve = {
-    description = "taskript の calendar.ics を tailscale serve で配信する";
+    description = "Serve taskript calendar.ics via tailscale serve";
     wantedBy = [ "multi-user.target" ];
     wants = [ "tailscaled.service" ];
     after = [ "tailscaled.service" ];
+    unitConfig.RequiresMountsFor = [ stateDir ];
     path = [
       tailscale
       pkgs.coreutils
@@ -132,8 +132,11 @@ in
     script = ''
       # tailscaled がログイン済みになるまで待つ
       until tailscale status --peers=false >/dev/null 2>&1; do sleep 5; done
+      # tailscale serve は存在しないパスを "invalid path" で拒否するので先に作る.
+      # (tmpfiles だと impermanence の bind mount より前に作られて隠れることがある)
+      install -d -o taskript -g taskript -m 0750 ${publicDir}
       until timeout 60 tailscale serve --bg --set-path ${mountPath} ${publicDir}; do
-        echo "tailscale serve に失敗しました. Tailscale 管理画面で HTTPS Certificates が有効か確認してください. 1 分後に再試行します" >&2
+        echo "tailscale serve failed (is HTTPS Certificates enabled for the tailnet?). Retrying in 1 minute." >&2
         sleep 60
       done
     '';
