@@ -1,7 +1,8 @@
 # taskript (私用の予定 -> .ics) を GitHub から定期的に取ってきてビルドし,
 # `tailscale serve` で tailnet 内にだけ配信する.
 #
-# 配信 URL: https://<ホスト名>.<tailnet名>.ts.net/taskript/calendar.ics
+# 配信 URL: https://<ホスト名>.<tailnet名>.ts.net/taskript/calendar.ics (全予定)
+#           https://<ホスト名>.<tailnet名>.ts.net/taskript/<カテゴリ>.ics (最上位カテゴリごと. 例: school.ics)
 #
 # 初回だけ手作業が要る:
 #   1. Tailscale の管理画面 (DNS) で MagicDNS と HTTPS Certificates を有効にする
@@ -48,7 +49,7 @@ in
   ];
 
   systemd.services.taskript-build = {
-    description = "Fetch taskript and build calendar.ics";
+    description = "Fetch taskript and build .ics files";
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
     path = [
@@ -83,12 +84,25 @@ in
 
       # DTSTAMP をコミット時刻に固定し, 予定が変わらない限り同じファイルになるようにする
       export SOURCE_DATE_EPOCH="$(git -C repo log -1 --format=%ct)"
-      (cd repo && bun src/build.ts schedules/main.ts out/calendar.ics)
+      # out/ に calendar.ics (全予定) と最上位カテゴリごとの .ics が出る
+      (cd repo && bun src/build.ts schedules/main.ts out)
 
       # 配信中のファイルを途中の状態で読まれないよう, 置き換えは mv で一度に行う
       mkdir -p ${publicDir}
-      install -m 0644 repo/out/calendar.ics ${publicDir}/.calendar.ics.tmp
-      mv -f ${publicDir}/.calendar.ics.tmp ${publicDir}/calendar.ics
+      for f in repo/out/*.ics; do
+        name="$(basename "$f")"
+        install -m 0644 "$f" "${publicDir}/.$name.tmp"
+        mv -f "${publicDir}/.$name.tmp" "${publicDir}/$name"
+      done
+      # カテゴリを消したときなど, ビルド結果にない .ics は配信から外す
+      for f in ${publicDir}/*.ics; do
+        [ -e "$f" ] || continue
+        name="$(basename "$f")"
+        if [ ! -e "repo/out/$name" ]; then
+          echo "Removing stale $name"
+          rm -f "$f"
+        fi
+      done
     '';
     serviceConfig = {
       Type = "oneshot";
@@ -117,7 +131,7 @@ in
   # tailnet 内にだけ HTTPS で配信する (公開インターネットには出ない).
   # firewall が無効なので nginx 等を 0.0.0.0 で立てると LAN にも見えてしまう. それを避けるため tailscale serve を使う.
   systemd.services.taskript-serve = {
-    description = "Serve taskript calendar.ics via tailscale serve";
+    description = "Serve taskript .ics files via tailscale serve";
     wantedBy = [ "multi-user.target" ];
     wants = [ "tailscaled.service" ];
     after = [ "tailscaled.service" ];
