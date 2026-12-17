@@ -1,0 +1,140 @@
+# taskript (私用の予定 -> .ics) を GitHub から定期的に取ってきてビルドし,
+# `tailscale serve` で tailnet 内にだけ配信する.
+#
+# 配信 URL: https://<ホスト名>.<tailnet名>.ts.net/taskript/calendar.ics
+#
+# 初回だけ手作業が要る:
+#   1. Tailscale の管理画面 (DNS) で MagicDNS と HTTPS Certificates を有効にする
+#   2. `sudo systemctl start taskript-build` を一度実行すると deploy key が作られて
+#      失敗するので, `journalctl -u taskript-build` に出る公開鍵を
+#      GitHub の Yukkku/taskript > Settings > Deploy keys に (読み取り専用で) 登録する
+#   3. もう一度 `sudo systemctl start taskript-build`
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  stateDir = "/var/lib/taskript";
+  publicDir = "${stateDir}/public";
+  repoUrl = "git@github.com:Yukkku/taskript.git";
+  branch = "main";
+  # tailscale serve の URL パス
+  mountPath = "/taskript";
+  tailscale = config.services.tailscale.package;
+in
+{
+  users.users.taskript = {
+    isSystemUser = true;
+    group = "taskript";
+    home = stateDir;
+  };
+  users.groups.taskript = { };
+
+  # 非公開リポジトリを deploy key で clone するので, github.com のホスト鍵を固定しておく.
+  # (推測ではなく GitHub が公開している ed25519 のホスト鍵. https://api.github.com/meta で確認できる)
+  programs.ssh.knownHosts."github.com".publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
+  # deploy key と clone を再起動後も残す (impermanence を使うホスト前提)
+  environment.persistence."/persist".directories = [
+    {
+      directory = stateDir;
+      user = "taskript";
+      group = "taskript";
+      mode = "0750";
+    }
+  ];
+
+  # tailscale serve は存在するパスしか受け付けないので先に作っておく
+  systemd.tmpfiles.rules = [ "d ${publicDir} 0750 taskript taskript -" ];
+
+  systemd.services.taskript-build = {
+    description = "taskript の予定を取得して calendar.ics をビルドする";
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [
+      pkgs.git
+      pkgs.openssh
+      pkgs.bun
+      pkgs.coreutils
+    ];
+    environment = {
+      HOME = stateDir;
+      GIT_SSH_COMMAND = "ssh -i ${stateDir}/.ssh/id_ed25519 -o IdentitiesOnly=yes";
+    };
+    script = ''
+      set -euo pipefail
+      cd ${stateDir}
+
+      if [ ! -f .ssh/id_ed25519 ]; then
+        mkdir -p -m 700 .ssh
+        ssh-keygen -q -t ed25519 -N "" -C "taskript@${config.networking.hostName}" -f .ssh/id_ed25519
+        echo "deploy key を作りました. 次の公開鍵を GitHub の Yukkku/taskript の Deploy keys に登録してください:"
+        cat .ssh/id_ed25519.pub
+        exit 1
+      fi
+
+      if [ ! -d repo/.git ]; then
+        git clone --depth 1 --branch ${branch} ${repoUrl} repo
+      fi
+      git -C repo fetch --depth 1 origin ${branch}
+      git -C repo reset --hard FETCH_HEAD
+      git -C repo clean -fdx
+
+      # DTSTAMP をコミット時刻に固定し, 予定が変わらない限り同じファイルになるようにする
+      export SOURCE_DATE_EPOCH="$(git -C repo log -1 --format=%ct)"
+      (cd repo && bun src/build.ts schedules/main.ts out/calendar.ics)
+
+      # 配信中のファイルを途中の状態で読まれないよう, 置き換えは mv で一度に行う
+      install -m 0644 repo/out/calendar.ics ${publicDir}/.calendar.ics.tmp
+      mv -f ${publicDir}/.calendar.ics.tmp ${publicDir}/calendar.ics
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      User = "taskript";
+      Group = "taskript";
+      StateDirectory = "taskript";
+      StateDirectoryMode = "0750";
+      UMask = "0027";
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+    };
+  };
+
+  systemd.timers.taskript-build = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "2min";
+      # 推測: 15 分ごとで十分そう. すぐ反映したいときは `systemctl start taskript-build`
+      OnUnitActiveSec = "15min";
+      Persistent = true;
+    };
+  };
+
+  # tailnet 内にだけ HTTPS で配信する (公開インターネットには出ない).
+  # firewall が無効なので nginx 等を 0.0.0.0 で立てると LAN にも見えてしまう. それを避けるため tailscale serve を使う.
+  systemd.services.taskript-serve = {
+    description = "taskript の calendar.ics を tailscale serve で配信する";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "tailscaled.service" ];
+    after = [ "tailscaled.service" ];
+    path = [ tailscale ];
+    script = ''
+      # tailscaled がログイン済みになるまで待つ
+      until tailscale status --peers=false >/dev/null 2>&1; do sleep 2; done
+      tailscale serve --bg --set-path ${mountPath} ${publicDir}
+    '';
+    preStop = ''
+      tailscale serve --https=443 --set-path ${mountPath} off || true
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      TimeoutStartSec = "5min";
+    };
+  };
+}
