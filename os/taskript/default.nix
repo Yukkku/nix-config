@@ -48,7 +48,7 @@ in
   ];
 
   systemd.services.taskript-build = {
-    description = "taskript の予定を取得して calendar.ics をビルドする";
+    description = "Fetch taskript and build calendar.ics";
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
     path = [
@@ -69,7 +69,7 @@ in
       if [ ! -f .ssh/id_ed25519 ]; then
         mkdir -p -m 700 .ssh
         ssh-keygen -q -t ed25519 -N "" -C "taskript@${config.networking.hostName}" -f .ssh/id_ed25519
-        echo "deploy key を作りました. 次の公開鍵を GitHub の Yukkku/taskript の Deploy keys に登録してください:"
+        echo "Created a deploy key. Add the following public key to Deploy keys of Yukkku/taskript on GitHub (read-only):"
         cat .ssh/id_ed25519.pub
         exit 1
       fi
@@ -117,7 +117,7 @@ in
   # tailnet 内にだけ HTTPS で配信する (公開インターネットには出ない).
   # firewall が無効なので nginx 等を 0.0.0.0 で立てると LAN にも見えてしまう. それを避けるため tailscale serve を使う.
   systemd.services.taskript-serve = {
-    description = "taskript の calendar.ics を tailscale serve で配信する";
+    description = "Serve taskript calendar.ics via tailscale serve";
     wantedBy = [ "multi-user.target" ];
     wants = [ "tailscaled.service" ];
     after = [ "tailscaled.service" ];
@@ -136,7 +136,7 @@ in
       # (tmpfiles だと impermanence の bind mount より前に作られて隠れることがある)
       install -d -o taskript -g taskript -m 0750 ${publicDir}
       until timeout 60 tailscale serve --bg --set-path ${mountPath} ${publicDir}; do
-        echo "tailscale serve に失敗しました. HTTPS Certificates の有効化などを確認してください. 1 分後に再試行します" >&2
+        echo "tailscale serve failed (is HTTPS Certificates enabled for the tailnet?). Retrying in 1 minute." >&2
         sleep 60
       done
     '';
