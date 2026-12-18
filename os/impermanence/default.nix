@@ -17,7 +17,20 @@
     ]
     ++ lib.optionals config.services.tailscale.enable [ "/var/lib/tailscale" ];
 
-    files = [ "/etc/machine-id" ];
+    files = [
+      "/etc/machine-id"
+    ]
+    # sshd のホスト鍵. 起動ごとに変わると接続側の known_hosts で警告が出るので残す.
+    # /etc/ssh 丸ごとだと NixOS が作る sshd_config などのリンクまで残ってしまうので, 鍵だけにする.
+    # (初回は /persist 側にまだ無いのでリンクが張られ, NixOS の sshd-keygen がそのリンク越しに鍵を作る)
+    ++ lib.optionals config.services.openssh.enable [
+      "/etc/ssh/ssh_host_ed25519_key"
+      "/etc/ssh/ssh_host_ed25519_key.pub"
+      "/etc/ssh/ssh_host_rsa_key"
+      "/etc/ssh/ssh_host_rsa_key.pub"
+      "/etc/ssh/ssh_host_mldsa44_ed25519_key"
+      "/etc/ssh/ssh_host_mldsa44_ed25519_key.pub"
+    ];
 
     users.yukkku = lib.mkIf config.users.users.yukkku.enable {
       directories = [
