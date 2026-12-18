@@ -10,6 +10,7 @@ _: {
     ../tailscale
     ../impermanence
     ../taskript
+    ../git-server
     ../yukkku/full.nix
   ];
 
