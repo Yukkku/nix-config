@@ -21,7 +21,7 @@ let
 
   authorizedKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILXf47utvVkpUEwZwZtzEpuIKWYRXOFM1Nc0p8aVmlTb yukkku@yukkku-sub-laptop"
-    # TODO: laptop の公開鍵 (~/.ssh/id_ed25519.pub) をここに足す
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiRzwE6FQcOCZG+sleQI8yX5AIVECYiw3ge+H+2Sxc8 yukkku@yukkku-laptop"
   ];
 
   # git-shell から `ssh git@host <コマンド> <引数>` で呼べるコマンド
