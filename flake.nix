@@ -35,6 +35,7 @@
   };
   outputs =
     {
+      self,
       nixpkgs,
       home-manager,
       ...
@@ -61,6 +62,12 @@
         };
         yukkku-sub-laptop = sub-laptop;
 
+        usb = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [ ./os/usb/configuration.nix ];
+        };
+        yukkku-usb = usb;
+
         lab-wsl = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
@@ -68,6 +75,8 @@
         };
         yukkku-lab-wsl = lab-wsl;
       };
+
+      packages.x86_64-linux.usb-image = self.nixosConfigurations.usb.config.system.build.image;
 
       homeConfigurations = {
         yukkku-mini = home-manager.lib.homeManagerConfiguration {
