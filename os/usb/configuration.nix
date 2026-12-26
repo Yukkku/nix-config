@@ -9,7 +9,7 @@
     ../network
     ../tailscale
     ../impermanence
-    ../yukkku/full.nix
+    ../yukkku/mini.nix
   ];
 
   # USB は挿すマシンが毎回違うので, ファームウェアの NVRAM にブートエントリを書き込まない.

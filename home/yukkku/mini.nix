@@ -8,7 +8,6 @@ _: {
     ./mypass
     ./neovim
     ./ssh
-    ./tdf
   ];
 
   home.username = "yukkku";

@@ -84,10 +84,15 @@
           extraSpecialArgs = { inherit inputs; };
           modules = [ ./home/yukkku/mini.nix ];
         };
-        yukkku-full = home-manager.lib.homeManagerConfiguration {
+        yukkku-cli = home-manager.lib.homeManagerConfiguration {
           pkgs = import nixpkgs { system = "x86_64-linux"; };
           extraSpecialArgs = { inherit inputs; };
-          modules = [ ./home/yukkku/full.nix ];
+          modules = [ ./home/yukkku/cli.nix ];
+        };
+        yukkku-gui = home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs { system = "x86_64-linux"; };
+          extraSpecialArgs = { inherit inputs; };
+          modules = [ ./home/yukkku/gui.nix ];
         };
       };
 

@@ -1,22 +1,6 @@
 _: {
   imports = [
-    ./fonts
-    ./gtk
-    ./ime
-    ./ssh
-    ./sway
-    ./swaylock
-    ./wl-clipboard
-
     ./claude-code
-    ./firefox
-    ./foot
-    ./golly
-    ./musescore
-    ./rofi
-    ./turbowarp
-    ./zathura
-
     ./fastfetch
     ./genicon
     ./git
@@ -25,6 +9,7 @@ _: {
     ./mypass
     ./neovim
     ./ssh
+    ./tdf
   ];
 
   home.username = "yukkku";

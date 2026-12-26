@@ -9,7 +9,7 @@ _: {
     ../printer
     ../tailscale
     ../impermanence
-    ../yukkku/full.nix
+    ../yukkku/gui.nix
   ];
 
   networking.hostName = "yukkku-laptop";

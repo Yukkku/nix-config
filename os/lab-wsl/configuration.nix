@@ -3,7 +3,7 @@
     inputs.nixos-wsl.nixosModules.default
 
     ../base.nix
-    ../yukkku/mini.nix
+    ../yukkku/cli.nix
   ];
 
   wsl.enable = true;

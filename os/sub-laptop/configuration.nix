@@ -11,7 +11,7 @@ _: {
     ../impermanence
     ../taskript
     ../git-server
-    ../yukkku/full.nix
+    ../yukkku/gui.nix
   ];
 
   services.openssh.enable = true;
